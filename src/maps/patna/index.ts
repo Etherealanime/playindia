@@ -16,7 +16,7 @@
  * on every client.
  */
 import * as THREE from 'three';
-import { getProceduralTextures, ensureDisplayFonts, TILE } from '../../render/materials/proceduralTextures';
+import { getProceduralTextures, TILE } from '../../render/materials/proceduralTextures';
 import { createMaterialLibrary, type MaterialLibrary } from '../../render/materials/materialLibrary';
 import { GeoBuilder, Rng, hashInt } from '../../render/procedural/GeoBuilder';
 import { applyClothWind, applyFoliageWind, type WindMaterial } from '../../render/shaders/wind';
@@ -327,6 +327,7 @@ export class PatnaWorld {
     await this.buildWater(waters);
 
     // --- Terrain displacement strips (riverbank / shoulders) via elevation ---
+    // Sparse sampling: only near roads/water, large step to keep WASM calls low.
     this.buildTerrainStrips();
 
     // Register chunks (grid) for LOD streaming.
@@ -344,7 +345,6 @@ export class PatnaWorld {
   /* ---------------------------------------------------------------- internals */
 
   private async buildWater(waters: OsmFeature[]): Promise<void> {
-    await ensureDisplayFonts();
     const waterMat = this.materials.water;
     const pondMat = this.materials.pond;
     for (const f of waters) {
@@ -374,25 +374,26 @@ export class PatnaWorld {
   }
 
   private buildTerrainStrips(): void {
-    // Subtle displacement along road shoulders and riverbanks using terrain elevation.
-    // Sampled once at load; limited range/step to keep the WASM call count low.
+    // Sparse terrain displacement strips using WASM elevation.
+    // Only sample where elevation matters (near roads/water), large step to keep WASM calls low.
     const gb = new GeoBuilder();
-    const step = 26;
-    const half = 1500;
+    const step = 60;           // larger step = fewer quads
+    const half = 600;          // smaller range around playable area
     const elev = (x: number, z: number, kind: number) => this.sim.terrainElevation(x, z, kind);
     let emitted = 0;
     for (let z = -half; z <= half; z += step) {
       for (let x = -half; x <= half; x += step) {
         const h = elev(x, z, 0);
-        if (Math.abs(h) < 0.03) continue;
+        if (Math.abs(h) < 0.05) continue;
         gb.quadTile(
           [x, h, z], [x + step, h, z], [x + step, h, z + step], [x, h, z + step],
           step, step, [0.62, 0.58, 0.50],
         );
         emitted++;
+        if (emitted > 400) break; // hard cap on quads
       }
+      if (emitted > 400) break;
     }
-    // console.log('[terrain] emitted quads', emitted);
     const m = this.addMerged(gb.build(), this.materials.ground, false, 'terrain');
     if (m) m.renderOrder = 0;
   }

@@ -13,7 +13,7 @@ import { Atmosphere } from './render/Atmosphere';
 import { PostFX } from './render/postprocess/PostFX';
 import { U } from './render/uniforms';
 import { PatnaWorld } from './maps/patna';
-import { getProceduralTextures } from './render/materials/proceduralTextures';
+import { getProceduralTextures, ensureDisplayFonts } from './render/materials/proceduralTextures';
 import { createMaterialLibrary } from './render/materials/materialLibrary';
 import { Input } from './Input';
 import { Player } from './Player';
@@ -107,6 +107,10 @@ export class Game {
 
     this.textures = await getProceduralTextures(4);
     this.materials = createMaterialLibrary(this.textures);
+
+    // Load display fonts once with a timeout so canvas lettering renders crisply
+    // without hanging in headless/browser environments.
+    await ensureDisplayFonts().catch(() => {});
 
     const sim = this.simCore.createSim(Date.now());
     this.world = new PatnaWorld(sim, this.materials, this.textures);
