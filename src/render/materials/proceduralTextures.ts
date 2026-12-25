@@ -53,6 +53,25 @@ export const ATLAS_ROWS = 4;
 export const LAUNDRY_COLS = 4;
 export const LAUNDRY_ROWS = 4;
 
+/** Profile-based texture atlas sizes (width in pixels). Low/Mobile = 256, Balanced = 512, High = 1024. */
+export const TEXTURE_SIZES = {
+  low:  { facade: 256, ground: 128, asphalt: 128, paver: 128, signs: 128, laundry: 128, plates: 64 },
+  balanced: { facade: 512, ground: 256, asphalt: 256, paver: 256, signs: 256, laundry: 128, plates: 64 },
+  high:   { facade: 1024, ground: 512, asphalt: 512, paver: 512, signs: 512, laundry: 256, plates: 128 },
+} as const;
+
+/** Profile-based priority order: core textures needed for immediate play. */
+export const TEXTURE_PRIORITY = [
+  'facade', 'ground', 'asphalt', 'paver',
+] as const;
+
+/** All texture names in generation priority order. */
+export const TEXTURE_NAMES = [
+  'facade', 'ground', 'asphalt', 'paver',
+  'signs', 'laundry', 'plates', 'tricolour',
+  'gatewaySign', 'stationSign', 'glow', 'leaf', 'mist', 'hub',
+] as const;
+
 /** Facade atlas tile indices. */
 export const TILE = {
   windowDark: 0,
@@ -1287,20 +1306,18 @@ function buildBespokeSign(lines: string[], sub: string, bg: string, fg: string, 
   return tex(c, { anisotropy: 4 });
 }
 
-let cache: ProceduralTextures | null = null;
-
-/** Builds (once) and returns the complete procedural texture library. */
-export function getProceduralTextures(anisotropy = 4): ProceduralTextures {
-  if (cache) return cache;
-  cache = {
-    facade: buildFacadeAtlas(anisotropy),
-    signs: buildSignAtlas(anisotropy),
-    laundry: buildLaundryAtlas(anisotropy),
-    plates: buildPlateAtlas(anisotropy),
-    asphalt: buildAsphalt(anisotropy),
-    paver: buildPaver(anisotropy),
-    ground: buildGround(anisotropy),
-    grass: buildGrass(anisotropy),
+export function getProceduralTextures(anisotropy = 4, profile: 'low' | 'balanced' | 'high' = 'balanced'): ProceduralTextures {
+  // Use profile-capped sizes; no module-level cache to avoid retain-old-textures issue.
+  const sizes = TEXTURE_SIZES[profile];
+  return {
+    facade: buildFacadeAtlas(sizes.facade, anisotropy),
+    signs: buildSignAtlas(sizes.signs, anisotropy),
+    laundry: buildLaundryAtlas(sizes.laundry, anisotropy),
+    plates: buildPlateAtlas(sizes.plates, anisotropy),
+    asphalt: buildAsphalt(sizes.asphalt, anisotropy),
+    paver: buildPaver(sizes.paver, anisotropy),
+    ground: buildGround(sizes.ground, anisotropy),
+    grass: buildGrass(sizes.grass, anisotropy),
     tricolour: buildTricolour(),
     gatewaySign: buildBespokeSign(['जेपी गंगा पथ'], 'JP GANGA PATH · MARINE DRIVE · PATNA', '#1d4a5c', '#ffe9b8', '#f0b84a'),
     stationSign: buildBespokeSign(['पटना जंक्शन'], 'PATNA JUNCTION · PNBE', '#7a2a24', '#fff0d2', '#f2c14e'),
@@ -1309,7 +1326,6 @@ export function getProceduralTextures(anisotropy = 4): ProceduralTextures {
     mist: buildMistSprite(),
     hub: buildBespokeSign(['खेलो इंडिया'], 'KHELO INDIA · PATNA', '#b5502e', '#fff3df', '#f4c45a', 512, 160),
   };
-  return cache;
 }
 
 /** Wait for the display/Devanagari fonts so canvas lettering renders crisply. */

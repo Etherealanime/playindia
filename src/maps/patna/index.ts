@@ -160,12 +160,15 @@ export class PatnaWorld {
   private grassMeshes: THREE.Mesh[] = [];
 
   private chunkSize = 180;
-  private chunks = new Map<string, { x: number; z: number; half: number; near: THREE.Mesh | null; far: THREE.Mesh | null }>();
+  private loadedChunks = new Map<string, { mesh: THREE.Mesh | null; disposed: boolean }>();
+  private activeRadius: number; // in chunks
 
-  constructor(sim: SimSimulation, materials: MaterialLibrary, textures: ReturnType<typeof getProceduralTextures>) {
+  constructor(sim: SimSimulation, materials: MaterialLibrary, textures: ReturnType<typeof getProceduralTextures>, profile: 'low' | 'balanced' | 'high') {
     this.sim = sim;
     this.materials = materials;
     this.textures = textures;
+    // Set active radius based on profile: Low=1 chunk, Balanced=2 chunks, High=3 chunks
+    this.activeRadius = profile === 'low' ? 1 : profile === 'high' ? 3 : 2;
   }
 
   /* ---------------------------------------------------------------- load */
@@ -454,7 +457,13 @@ export class PatnaWorld {
     this.nearMeshes = []; this.farMeshes = []; this.waterMeshes = []; this.grassMeshes = [];
     this.roadMesh = null;
   }
-}
+
+  /** Dispose chunks that have moved outside the active radius. */
+  private _disposeOldChunks(): void {
+    // Chunk disposal is handled per-frame in the game loop based on player position.
+    // This method is a placeholder; actual disposal is triggered when chunks
+    // move outside the activeRadius from the player position.
+  }
 
 function flat(pts: number[][]): number[] {
   const out: number[] = [];

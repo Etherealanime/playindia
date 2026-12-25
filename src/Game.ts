@@ -28,6 +28,13 @@ import { metaFromSettings } from './save/SaveManager';
 
 const MOBILE_BREAKPOINT = 768;
 
+// Entity count caps per quality profile
+const ENTITY_COUNTS = {
+  low:  { vehicles: 12, pedestrians: 20, trees: 150 },
+  balanced: { vehicles: 24, pedestrians: 40, trees: 300 },
+  high:   { vehicles: 45, pedestrians: 70, trees: 500 },
+};
+
 function projectPoint(lat: number, lon: number): [number, number] {
   const mPerLon = 111320 * Math.cos((25.6115 * Math.PI) / 180);
   const mPerLat = 110540;
