@@ -1,0 +1,17 @@
+{
+  "name": "sim-core",
+  "type": "module",
+  "description": "Khelo India simulation core — traffic, pedestrians, spatial grids, chunk LOD and compact save codec.",
+  "version": "0.1.0",
+  "license": "MIT",
+  "files": [
+    "sim_core_bg.wasm",
+    "sim_core.js",
+    "sim_core.d.ts"
+  ],
+  "main": "sim_core.js",
+  "types": "sim_core.d.ts",
+  "sideEffects": [
+    "./snippets/*"
+  ]
+}
