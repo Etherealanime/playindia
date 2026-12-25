@@ -1,0 +1,31 @@
+{
+  "name": "khelo-india",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Khelo India (खेलो इंडिया) — a lightweight 3D Patna open-world web game powered by Rust/WebAssembly and Three.js.",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc --noEmit && vite build",
+    "build:all": "node scripts/build-all.mjs",
+    "preview": "vite preview --host 127.0.0.1",
+    "typecheck": "tsc --noEmit",
+    "vercel-build": "npm run build:all",
+    "wasm": "node scripts/build-wasm.mjs",
+    "wasm:dev": "node scripts/build-wasm.mjs --dev",
+    "fetch:patna": "node scripts/fetch_patna_osm.mjs",
+    "slice:patna": "node scripts/build_patna_slice.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/fraunces": "^5.2.8",
+    "@fontsource-variable/manrope": "^5.2.8",
+    "@fontsource/noto-sans-devanagari": "^5.2.8",
+    "@fontsource/tiro-devanagari-hindi": "^5.2.8",
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.180.0",
+    "typescript": "^5.9.3",
+    "vite": "^7.1.7"
+  }
+}

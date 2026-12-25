@@ -1,0 +1,19 @@
+[package]
+name = "sim-core"
+version = "0.1.0"
+edition = "2021"
+description = "Khelo India simulation core — traffic, pedestrians, spatial grids, chunk LOD and compact save codec."
+license = "MIT"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+wasm-bindgen = "0.2.100"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
