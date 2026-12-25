@@ -10,7 +10,7 @@
     "build:all": "node scripts/build-all.mjs",
     "preview": "vite preview --host 127.0.0.1",
     "typecheck": "tsc --noEmit",
-    "vercel-build": "npm run build:all",
+    "vercel-build": "npm run build",
     "wasm": "node scripts/build-wasm.mjs",
     "wasm:dev": "node scripts/build-wasm.mjs --dev",
     "fetch:patna": "node scripts/fetch_patna_osm.mjs",
